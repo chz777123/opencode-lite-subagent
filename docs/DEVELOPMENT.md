@@ -1,6 +1,6 @@
 # 本地轻量 Sub-Agent 流程
 
-> 基于 OpenCode V2 原生 agent / skill / command 的委派规则。零自建运行时：没有 MCP server、没有 ACP 桥、没有数据库、没有守护进程。
+> 基于 OpenCode V2 原生 agent / skill / command 的派单规则。零自建运行时：没有 MCP server、没有 ACP 桥、没有数据库、没有守护进程。
 >
 > 本目录**不再**承载旧的 Codex→OpenCode ACP 插件（已归档，见文末「历史」）。
 
@@ -26,16 +26,16 @@
 
 | # | 路径 | 动作 | 作用 |
 |---|---|---|---|
-| 1 | `AGENTS.md` | 追加 delegate 指针 | 委派前加载 `delegate` skill 的指针（带标记，可精确移除） |
+| 1 | `AGENTS.md` | 追加 delegate 指针 | 派单前加载 `delegate` skill 的指针（带标记，可精确移除） |
 | 2 | `opencode.json` | 追加 5 条权限 | 调用前询问与高危命令拦截 |
 | 3 | `agents/scout.md` | 新建 | 只读侦察 |
 | 4 | `agents/worker.md` | 新建 | 受控实现 |
 | 5 | `agents/reviewer.md` | 新建 | 严格代码审查 |
 | 6 | `agents/oracle.md` | 新建 | 方向第二意见（低频） |
-| 7 | `agents/evidence-auditor.md` | 新建 | 来源核对（低频） |
+| 7 | `agents/evidence-auditor.md` | 新建 | 证据审计（低频） |
 | 8 | `commands/scout.md` | 新建 | `/scout` 快捷入口 |
 | 9 | `commands/review.md` | 新建 | `/review` 快捷入口 |
-| 10 | `skills/delegate/SKILL.md` | 新建 | 委派规则本体 |
+| 10 | `skills/delegate/SKILL.md` | 新建 | 派单规则本体 |
 
 项目级副本（可选，用于绕开命令懒加载）：把 `config/commands/*.md` 复制到项目的 `.opencode/commands/`。
 
@@ -79,23 +79,23 @@ a1cdade  fix: worker 补测试命令白名单；scout/worker/reviewer 支持 git
 
 ---
 
-## 4. 委派流程
+## 4. 派单流程
 
 ```
-选用条件 → 任务卡 → 工作区检查 → 委派 → 结果 → 主 agent 验收 → 重试/交付
+选用条件 → 任务卡 → 工作区检查 → 派单 → 结果 → 主 agent 验收 → 重试/交付
 ```
 
 ### 4.1 选用条件
 
 | 信号 | 动作 |
 |---|---|
-| 位置已知、≤2 文件且 <30 行 | **不委派**，自己改 |
+| 位置已知、≤2 文件且 <30 行 | **不派**，自己改 |
 | 位置未知、跨 ≥3 文件 | `scout` ×1（多条独立线索可 2~3 并行） |
 | 方案代价高 / 方向没底 | 先 `oracle`，拿到 `proceed` 再动工 |
 | 改动跨 ≥3 文件或 ≥30 行 | `worker` ×1（同工作区同时只允许 1 个） |
 | 碰公共 API / 迁移 / 鉴权 / 并发 | `worker` 验收后必须 `reviewer` |
 | 结论依赖外部资料 | `evidence-auditor` |
-| 需求有歧义 | **不委派**，先问用户 |
+| 需求有歧义 | **不派**，先问用户 |
 
 ### 4.2 任务卡
 
@@ -113,7 +113,7 @@ acceptance: ["<命令，约定一律期望 exit 0>"]
 
 **严禁**把聊天历史或 diff 原文粘进任务说明。给 reviewer 传 `scope` 让它自己 `git diff`；给 oracle / auditor 传文件路径。
 
-### 4.3 调用前检查工作区
+### 4.3 派单前检查工作区
 
 ```sh
 git status --porcelain -- <scope.write>
@@ -128,7 +128,7 @@ git status --porcelain -- <scope.write>
 1. `verdict: blocked` → 停止继续，回答 `open` 里的问题
 2. 复跑 `acceptance`，确认真实 `exit 0`
 3. `git status --short -- <scope.write>` 看新增文件（`git diff` 看不到 untracked）
-4. `git diff -- <scope.write>` 检查，确认没越界改别的文件
+4. `git diff -- <scope.write>` 精读，确认没越界改别的文件
 5. 抽查 1 条子 agent 给的 `path:line`
 
 ### 4.5 重试与停止
@@ -152,7 +152,7 @@ git status --porcelain -- <scope.write>
 { "action": "shell", "resource": "rm -rf *",           "effect": "deny" }
 ```
 
-`subagent: ask` 会在委派前先询问。首次批准某角色时选 **always**，OpenCode 会按 agent ID 记一条持久 allow。
+`subagent: ask` 会在派单前先询问。首次批准某角色时选 **always**，OpenCode 会按 agent ID 记一条持久 allow。
 
 ### 5.2 子 agent（deny-by-default）
 
@@ -162,11 +162,11 @@ git status --porcelain -- <scope.write>
 
 ### 5.3 调用前提
 
-允许委派的三种情况：
+允许派单的三种情况：
 
 1. 用户明确要求
 2. 用户敲了 `/scout` 或 `/review`（运行命令即视为同意，不经过 `subagent: ask`）
-3. 先说明「让谁、做什么」并获同意
+3. 先说明「派谁、做什么」并获同意
 
 **任务复杂不是授权。**
 
@@ -190,7 +190,7 @@ git status --porcelain -- <scope.write>
 | 4 | worker | `sessionID` 继续原会话 | `done`：同一会话内加 `MAX_ATTEMPTS`，未重读上下文 |
 | 5 | reviewer | 审未提交改动 | `ship`：1×P2 + 4×P3，抓到 async reject 路径零覆盖 |
 | 6 | oracle | 判断方向 | `stop`：指出该改动已完成，继续是无用功 |
-| 7 | evidence-auditor | 核对 2 条 claim | `fail`：抓到行号错 1 行 + 一条被来源反驳 |
+| 7 | evidence-auditor | 审计 2 条 claim | `fail`：抓到行号错 1 行 + 一条被来源反驳 |
 
 回滚演练：`git checkout -- src/session.js` → 测试回到 2 fail；恢复 → 2 pass。
 

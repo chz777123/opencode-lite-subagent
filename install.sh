@@ -40,7 +40,7 @@ AGENTS_BEGIN='<!-- opencode-lite-subagent:begin -->'
 AGENTS_END='<!-- opencode-lite-subagent:end -->'
 AGENTS_BLOCK='<!-- opencode-lite-subagent:begin -->
 ## 子 Agent
-委派前先调 `skill` 加载 `delegate`，按其选用条件、任务卡与验收规则执行。
+派单前先调 `skill` 加载 `delegate`，按其选用条件、任务卡与验收规则执行。
 禁止向子 agent 粘贴聊天历史或大段 diff；只传 `path:line`、`scope.write` 或文件路径。
 <!-- opencode-lite-subagent:end -->'
 

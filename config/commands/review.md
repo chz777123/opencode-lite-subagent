@@ -9,6 +9,6 @@ subagent: true
 
 !`git status --short 2>/dev/null || echo "(not a git repository)"`
 
-先跑 `git status --short -- <scope>` 找未跟踪新文件，再 `git diff -- <scope>` 查看改动。若工作区在本次审查前就有未提交改动，只审与目标相关的 hunk。
+先跑 `git status --short -- <scope>` 找未跟踪新文件，再 `git diff -- <scope>` 精读。若工作区在本次派单前就有未提交改动，只审与目标相关的 hunk。
 
 输出 P0-P3 Findings 与末行 `verdict:`。

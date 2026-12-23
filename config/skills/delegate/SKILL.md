@@ -1,17 +1,17 @@
 ---
 name: Subagent Delegation
-description: 把任务交给子 agent (scout/worker/reviewer/oracle/evidence-auditor) 的规则：选用条件、任务卡、主 agent 验收、sessionID 重试与回滚规则。
+description: 派单给子 agent (scout/worker/reviewer/oracle/evidence-auditor) 的规则：选用条件、任务卡、主 agent 验收、sessionID 重试与回滚规则。
 ---
 
-# 委派规则
+# 派单规则
 
 ## 0. 调用前提
 
-仅在三种情况下委派：
+仅在三种情况下派单：
 
 1. 用户明确要求（「查一下」「审一下」「问问 oracle」）
 2. 用户敲了 `/scout` 或 `/review` —— **运行命令即视为同意**，不经过 `subagent: ask`
-3. 你先用一句话说明「让谁、做什么」并获同意
+3. 你先用一句话说明「派谁、做什么」并获同意
 
 任务复杂**不是**授权。
 
@@ -19,13 +19,13 @@ description: 把任务交给子 agent (scout/worker/reviewer/oracle/evidence-aud
 
 | 信号 | 动作 |
 |---|---|
-| 位置已知、≤2 文件且 <30 行 | **不委派**，自己改 |
+| 位置已知、≤2 文件且 <30 行 | **不派**，自己改 |
 | 位置未知、跨 ≥3 文件 | `scout` ×1（多条独立线索可 2~3 并行） |
 | 方案代价高 / 方向没底 | 先 `oracle`，拿到 `proceed` 再动工 |
 | 改动跨 ≥3 文件或 ≥30 行 | `worker` ×1（同工作区同时只允许 1 个） |
 | 碰公共 API / 迁移 / 鉴权 / 并发 | `worker` 验收后必须 `reviewer` |
 | 结论依赖外部资料 | `evidence-auditor` |
-| 需求有歧义 | **不委派**，先问用户 |
+| 需求有歧义 | **不派**，先问用户 |
 
 ## 2. 模型选择
 
@@ -49,14 +49,14 @@ acceptance: ["<命令，约定一律期望 exit 0>"]
 
 严禁粘贴聊天历史或 diff 原文。
 
-## 4. 调用前检查工作区
+## 4. 派单前检查工作区
 
 ```sh
 git status --porcelain -- <scope.write>
 ```
 
 - **输出为空（干净）** → 可自动回滚：`git checkout -- <scope.write 文件>`，再删掉 `git status` 里 `??` 且在 `scope.write` 下的新文件
-- **输出非空（有未提交改动）** → **禁止自动回滚**。回滚只能人工 `/undo` 或逐 hunk 确认，否则会抹掉原有改动
+- **输出非空（有未提交改动）** → **禁止自动回滚**。回滚只能人工 `/undo` 或逐 hunk 确认，否则会抹掉用户派单前的改动
 - 本会话最近 3 步内已跑过 `git status` 且这些文件干净 → 免检
 
 ## 5. 主 agent 验收（亲自做）
@@ -64,7 +64,7 @@ git status --porcelain -- <scope.write>
 1. `verdict: blocked` → 停止继续，回答 `open` 里的问题
 2. 复跑 `acceptance`，确认真实 `exit 0`
 3. `git status --short -- <scope.write>` 看新增文件（`git diff` 看不到 untracked）
-4. `git diff -- <scope.write>` 检查，确认没越界改别的文件
+4. `git diff -- <scope.write>` 精读，确认没越界改别的文件
 5. 抽查 1 条子 agent 给的 `path:line`
 
 ## 6. 重试与停止
@@ -81,12 +81,12 @@ git status --porcelain -- <scope.write>
 ## 8. 并发
 
 - 只读角色 ≤3 并行；`worker` 同工作区同时 1 个
-- `worker` 运行期间，不让 `scout` 读 `scope.write` 内的文件（会读到中间态）
+- `worker` 运行期间，不派 `scout` 读 `scope.write` 内的文件（会读到中间态）
 - `reviewer` 审查期间不改同一批文件
 
 ## 9. 调用记录（按需记录）
 
-- 本会话委派 ≤3 次：**不写**
+- 本会话派单 ≤3 次：**不写**
 - 第 4 次起，或本会话已发生一次 compaction：每次追加一行
 
 ```sh
