@@ -30,7 +30,7 @@
 | 2 | `opencode.json` | 追加 5 条权限 | 调用前询问与高危命令拦截 |
 | 3 | `agents/scout.md` | 新建 | 只读侦察 |
 | 4 | `agents/worker.md` | 新建 | 受控实现 |
-| 5 | `agents/reviewer.md` | 新建 | 严格代码审查 |
+| 5 | `agents/reviewer.md` | 新建 | 对抗式审查 |
 | 6 | `agents/oracle.md` | 新建 | 方向第二意见（低频） |
 | 7 | `agents/evidence-auditor.md` | 新建 | 证据审计（低频） |
 | 8 | `commands/scout.md` | 新建 | `/scout` 快捷入口 |

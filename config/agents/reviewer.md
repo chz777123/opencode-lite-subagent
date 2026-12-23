@@ -1,5 +1,5 @@
 ---
-description: 严格代码审查。对照目标与 git diff 检查正确性、回归、边界和冗余，输出 P0-P3 问题与 ship/fix-first/block。
+description: 对抗式审查。对照目标与 git diff 检查正确性、回归、边界和冗余，输出 P0-P3 问题与 ship/fix-first/block。
 mode: subagent
 color: "#ff6b6b"
 steps: 24
