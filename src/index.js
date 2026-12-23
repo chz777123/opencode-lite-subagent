@@ -115,7 +115,7 @@ function renderCommand(command, argumentsText, cwd) {
 
   // A command transform has no agent field, so the binding is expressed in the
   // prompt. Running the command is the authorization for this delegation.
-  return `> 用 \`${command.agent}\` 子 agent 执行本命令（命令即授权）。\n\n${text}`;
+  return `> 用 \`${command.agent}\` 子 agent 执行本命令（运行命令即视为同意）。\n\n${text}`;
 }
 
 async function registerCommands(ctx) {

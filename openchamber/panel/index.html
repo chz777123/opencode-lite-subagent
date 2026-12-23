@@ -247,7 +247,7 @@
       </svg>
       <div>
         <h1>Lite Subagent</h1>
-        <p class="tagline">5 个角色 · 1 份派单协议 · 零自建运行时</p>
+        <p class="tagline">5 个角色 · 1 份委派规则 · 零自建运行时</p>
       </div>
     </div>
     <span class="version">v1.0.0</span>
@@ -298,7 +298,7 @@
         </thead>
         <tbody>
           <tr><td><code>scout</code></td><td>位置未知、跨 ≥3 文件</td><td>无</td><td><code>located / partial / not-found</code></td></tr>
-          <tr><td><code>worker</code></td><td>跨 ≥3 文件或 ≥30 行，需求已收敛</td><td><code>scope.write</code> 内</td><td><code>done / partial / blocked</code></td></tr>
+          <tr><td><code>worker</code></td><td>跨 ≥3 文件或 ≥30 行，需求已明确</td><td><code>scope.write</code> 内</td><td><code>done / partial / blocked</code></td></tr>
           <tr><td><code>reviewer</code></td><td>公共 API / 迁移 / 鉴权 / 并发</td><td>无（可跑测试）</td><td><code>ship / fix-first / block</code></td></tr>
           <tr><td><code>oracle</code></td><td>方案代价高、方向没底</td><td>无</td><td><code>proceed / change-course / stop</code></td></tr>
           <tr><td><code>evidence-auditor</code></td><td>结论依赖外部资料</td><td>无（web 只读）</td><td><code>pass / fail</code></td></tr>
@@ -308,13 +308,13 @@
   </section>
 
   <section>
-    <h2>协议</h2>
+    <h2>规则</h2>
     <ol class="steps">
-      <li><strong>门控</strong>：任务复杂不是授权。用户明确要求、敲 <code>/scout</code> 或 <code>/review</code>，才算授权。</li>
-      <li><strong>TaskCard</strong>：<code>goal</code> / <code>scope</code> / <code>non_goals</code> / <code>acceptance</code>；禁止粘贴聊天历史或 diff 原文。</li>
-      <li><strong>派单</strong>：只读角色 ≤3 并行；<code>worker</code> 同工作区同时只允许 1 个。</li>
-      <li><strong>宿主验收</strong>：父 agent 亲自复跑 <code>acceptance</code>、看 <code>git status</code>、精读 diff、抽查一条 <code>path:line</code>。</li>
-      <li><strong>续接</strong>：第 1 次修复用原 <code>sessionID</code>；第 2 次仍不过就停下，按脏净状态回滚或交人。</li>
+      <li><strong>调用前提</strong>：任务复杂不是授权。用户明确要求、敲 <code>/scout</code> 或 <code>/review</code>，才算授权。</li>
+      <li><strong>任务卡</strong>：<code>goal</code> / <code>scope</code> / <code>non_goals</code> / <code>acceptance</code>；禁止粘贴聊天历史或 diff 原文。</li>
+      <li><strong>委派</strong>：只读角色 ≤3 并行；<code>worker</code> 同工作区同时只允许 1 个。</li>
+      <li><strong>主 agent 验收</strong>：亲自复跑 <code>acceptance</code>、看 <code>git status</code>、查看 diff、抽查一条 <code>path:line</code>。</li>
+      <li><strong>重试</strong>：第 1 次修复用原 <code>sessionID</code>；第 2 次仍不过就停下，按工作区是否有未提交改动决定回滚或交人。</li>
     </ol>
   </section>
 
@@ -328,7 +328,7 @@
       <li><code>shell rm -rf *</code><span class="pill deny">deny</span></li>
     </ul>
     <p class="muted" style="margin-top:8px">
-      <code>subagent: ask</code> 是授权门。首次批准某个角色时选 <strong>always</strong>，OpenCode 会按 agent ID 落一条持久 allow。
+      <code>subagent: ask</code> 会在委派前先询问。首次批准某个角色时选 <strong>always</strong>，OpenCode 会按 agent ID 记一条持久 allow。
     </p>
   </section>
 
